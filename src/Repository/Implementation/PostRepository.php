@@ -21,17 +21,7 @@ class PostRepository extends ServiceEntityRepository implements IPostRepository
     {
         parent::__construct($registry, Post::class);
     }
-
-    public function persist(Post $post): void
-    {
-        $this->em->persist($post);
-    }
-
-    public function saveToDatabase(): void
-    {
-        $this->em->flush();
-    }
-
+    
     public function savePosts(array $posts)
     {
         $this->em->beginTransaction();
