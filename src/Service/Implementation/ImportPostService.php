@@ -6,10 +6,11 @@ use App\Factory\PostFactory;
 use App\Repository\Interface\IPostRepository;
 use App\Service\Interface\IApiClient;
 use App\Service\Interface\ImportPostServiceInterface;
-use phpDocumentor\Reflection\DocBlock\Tags\Factory\ImplementsFactory;
 
 class ImportPostService implements ImportPostServiceInterface
 {
+    private const FILE = __DIR__ . '/lastPage.txt';
+
     public function __construct(
         private readonly IApiClient      $client,
         private readonly PostFactory     $factory,
@@ -19,10 +20,9 @@ class ImportPostService implements ImportPostServiceInterface
 
     public function import(): void
     {
-        $page = 1;
-        $isNew = true;
+        $page = file_exists(self::FILE) ? (int)file_get_contents(self::FILE) : 1;
 
-        while ($isNew) {
+        while (true) {
             $pages = range($page, $page + 9);
             $pageData = $this->client->fetchByPages($pages);
             $postsId = $this->getIdsFromPosts($pageData);
@@ -38,13 +38,14 @@ class ImportPostService implements ImportPostServiceInterface
                 }
             }
 
-            if (empty($newPostsDto)) {
-                $isNew = false;
-                break;
-            }
+            file_put_contents(self::FILE, $page);
 
             $posts = $this->convertToEntity($newPostsDto);
             $this->repository->savePosts($posts);
+
+            if (empty($newPostsDto)) {
+                break;
+            }
 
             unset($pageData, $postsId, $detailPostDto, $newPostsDto, $posts);
             gc_collect_cycles();

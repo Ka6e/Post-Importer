@@ -8,6 +8,5 @@ interface IPostRepository
 {
 
     public function savePosts(array $posts);
-
     public function findById(string $id): ?Post;
 }
